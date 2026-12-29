@@ -1,6 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import models
+from app.db import Base, engine
+
+Base.metadata.create_all(bind=engine)
+
 app = FastAPI(title="Retail Sostenible API")
 
 app.add_middleware(
@@ -9,7 +14,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 @app.get("/health")
 def health():
