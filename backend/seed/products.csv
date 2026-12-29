@@ -1,0 +1,123 @@
+barcode,name,brand,category,quantity,unit,green_score,nutriscore,nova,co2_per_kg,estimated
+7802920777542,Leche Entera,Colun,leche,1000,ml,4,2,1,1.46,nova
+7802910007253,Leche Natural Entera,Loncoleche,leche,1000,ml,4,2,1,1.27,
+7802920000084,Leche Descremada,Colun,leche,1000,ml,4,2,1,1.27,
+7808709501995,Leche Sin Lactosa Descremada,Surlat,leche,1000,ml,4,2,1,1.27,
+7802910000971,Leche Sin Lactosa,Loncoleche,leche,1000,ml,4,2,1,1.27,
+7802900130114,Yoghurt Natural,Soprole,yogur,155,g,1,2,4,1.89,
+7802930005352,Yogurt Griego Protein Natural,Quillayes,yogur,800,g,2,1,4,1.89,
+7802900001414,Yoghurt Protein Natural,Soprole,yogur,155,g,2,1,4,1.89,
+7802920010595,Yoghurt Origen Frutilla,Colun,yogur,120,g,2,3,4,1.89,nova
+7802920203300,Mantequilla con Sal,Colun,mantequilla,250,g,5,5,2,7.88,
+7808709502626,Mantequilla con Sal,Lider,mantequilla,250,g,5,5,2,7.88,nutriscore|nova
+7802900121013,Mantequilla con Sal,Soprole,mantequilla,250,g,5,5,2,7.88,
+7808757000006,Mantequilla Artesanal,Kumey,mantequilla,250,g,5,5,4,7.94,
+7802575353047,Salsa de Tomate Italiana,Pomarola,salsa de tomate,200,g,1,3,4,1.47,nutriscore
+7800159081393,Salsa de Tomate Italiana,Heinz,salsa de tomate,200,g,1,3,4,1.47,nutriscore
+7802575353054,Salsa de Tomate Natural,Pomarola,salsa de tomate,200,g,1,3,3,1.47,nutriscore
+7802500037059,Salsa de Tomate Italiana,Lucchetti,salsa de tomate,200,g,2,3,4,1.47,nova
+7802000011474,Avena Instantánea,Quaker,avena,900,g,2,1,1,1.22,nova
+7803960000362,Avena Instantánea,Oso,avena,500,g,2,1,1,1.22,
+7807910037149,Avena Integral Instantánea,Cuisine & Co,avena,450,g,1,1,1,0.953,nova
+7800120170163,Avena Instantánea,Vivo,avena,800,g,4,1,1,3.4,nova
+7808760900461,Aceite de Oliva Extra Virgen,Huasco,aceite,1000,ml,4,2,2,1.63,
+7801420000600,Aceite de Oliva Extra Virgen,Banquete,aceite,500,ml,5,2,2,1.63,
+7802810002310,Aceite de Oliva Extra Virgen,Chef,aceite,500,ml,5,2,2,1.63,
+7808725800010,Aceite de Oliva Extra Virgen,Kardámili,aceite,500,ml,4,2,2,1.63,nova
+7801320000007,Aceite Maravilla,Miraflores,aceite,900,ml,5,2,2,1.63,green_score|nutriscore|nova|co2_per_kg
+7804608220005,Aceite Vegetal,Coliseo,aceite,900,ml,5,3,2,1.63,green_score|co2_per_kg
+7802615006551,Arroz Largo Ancho,Miraflores,arroz,1000,g,4,2,1,2.02,nova
+7803110102212,Arroz Grado 1 Grano Largo,Banquete,arroz,1000,g,4,2,1,2.02,nova
+7804651400201,Arroz Grado 1 Grano Largo,La Romana,arroz,800,g,4,2,1,2.02,nutriscore|nova
+7808743605826,Arroz Grado 1,Lider,arroz,1000,g,4,2,1,2.02,nutriscore|nova
+7801420210139,Arroz Grado 2 Grano Largo,Tucapel,arroz,1000,g,4,2,1,2.02,nutriscore|nova
+7802575015617,Espirales Integrales,Carozzi,fideos,400,g,2,1,1,1.98,
+7802575015600,Spaghetti Integral N°5,Carozzi,fideos,400,g,2,1,1,1.98,
+7802575004833,Fettuccine N°88,Carozzi,fideos,400,g,2,1,1,1.98,
+7802500000046,Tallarines N°78,Lucchetti,fideos,400,g,2,1,1,1.98,green_score|nova|co2_per_kg
+7803111001903,Tallarines N°77,Lider,fideos,400,g,2,1,1,1.98,green_score|nutriscore|co2_per_kg
+7801305004075,Garbanzos,Wasil,legumbres,380,g,2,1,4,2.21,
+7801305004150,Porotos,Wasil,legumbres,380,g,2,2,4,1.45,
+7801305004082,Lentejas,Wasil,legumbres,380,g,1,1,3,1.13,nutriscore
+7804608220128,Lentejas,Coliseo,legumbres,1000,g,2,1,4,0.581,nutriscore|nova
+7801875047113,Té Ceylán Premium,Supremo,te,40,g,1,2,1,0.044,nova
+7801810712670,Té Negro Yellow Label,Lipton,te,200,g,1,2,1,0.044,nutriscore
+7805000306533,Té Negro,Club,te,34,g,1,2,1,0.044,
+7801505231912,Azúcar Blanca Granulada,Iansa,azucar,1000,g,1,5,2,0.746,
+7803500010233,Azúcar Rubia Premium,Nutrisa,azucar,750,g,3,5,2,1.107,nutriscore|nova
+7801505000327,Azúcar Light con Sucralosa,Iansa,azucar,500,g,1,5,4,0.746,nutriscore
+7803468001519,Pan Integral,Castaño,pan de molde,630,g,1,1,4,1.55,
+7803403004568,Pan de Molde Fibra XL,Cena,pan de molde,700,g,2,2,4,1.55,
+7803468005074,Pan de Molde Blanco XL,Castaño,pan de molde,700,g,2,1,4,1.55,nutriscore|nova
+7803495001568,Pan de Molde Blanco XL,Lider,pan de molde,750,g,2,3,4,1.55,
+7803403003110,Pan Integral Protein10,Ideal,pan de molde,650,g,2,2,4,1.55,
+7804651400164,Atún Lomitos en Agua,La Romana,atun,160,g,5,3,1,4.98,nova
+7802420510205,Atún Desmenuzado en Agua,Esmeralda,atun,170,g,5,1,1,4.98,
+7801268002040,Atún en Agua,Angelmo,atun,160,g,5,1,1,4.98,nova
+7804608220227,Atún Lomitos,Coliseo,atun,120,g,5,1,1,4.387,nutriscore|nova
+7802920221328,Manjar Tradicional,Colun,manjar,400,g,2,5,4,2.06,
+7802950009415,Manjar Tradicional,Nestlé,manjar,500,g,2,5,4,2.06,
+7804647177506,Dulce de Leche,Tottus,manjar,400,g,4,5,4,2.06,
+7807910032533,Dulce de Leche,Cuisine & Co,manjar,400,g,2,5,4,2.06,nutriscore
+7802900001292,Leche Semidescremada,Soprole,leche,1000,ml,4,2,1,1.27,nova
+7808709500455,Leche Semidescremada,Lider,leche,1000,ml,4,2,4,1.27,
+7802900048013,Leche Descremada Zero Lacto,Soprole,leche,1000,ml,4,2,1,1.27,nova
+7802910006690,Leche Extra Proteína,Loncoleche,leche,1000,ml,4,2,4,1.27,
+7802910007062,Yoghurt Protein Natural Endulzado,Loncoleche,yogur,140,g,2,1,4,1.89,
+7802920012131,Yoghurt Batido Natural,Colun,yogur,150,g,2,1,4,1.89,
+7802900230227,Yoghurt Batido Frutilla,Soprole,yogur,120,g,5,5,4,1.98,
+7802920000954,Yoghurt Vainilla,Colun,yogur,125,g,2,3,4,1.89,
+7802920006352,Queso Mantecoso Laminado,Colun,queso,250,g,4,4,3,5.14,
+7802900001193,Queso Mantecoso Laminado,Soprole,queso,500,g,4,4,3,5.14,
+7802930004713,Queso Chacra Trozo,Quillayes,queso,400,g,4,3,4,5.14,
+7802920008370,Queso Fresco Trozo,Colun,queso,450,g,4,3,3,5.14,
+7802920777252,Queso Ranco Laminado,Colun,queso,500,g,4,3,3,5.14,nova
+7802900638016,Margarina Mix con Mantequilla,Soprole,margarina,500,g,3,5,4,2.53,
+7802810022387,Margarina con Mantequilla,Sureña,margarina,450,g,3,5,4,2.53,
+7802810008855,Margarina Light,Calo,margarina,450,g,3,3,4,2.53,
+7802900617011,Margarina Tradicional,Soprole,margarina,500,g,3,5,4,2.53,
+7802910004719,Margarina Vegetal Sin Lactosa,Loncoleche,margarina,500,g,3,3,4,2.53,
+7802920001326,Mantequilla Untable,Colun,mantequilla,200,g,4,5,2,7.94,
+7802910009172,Mantequilla Receta Artesanal,Las Parcelas de Valdivia,mantequilla,200,g,5,5,2,7.94,
+7805000324674,Mayonesa Regular,Hellmann's,mayonesa,630,g,4,3,4,2.69,
+7800159000929,Mayo Deli,Kraft,mayonesa,350,g,4,4,4,2.69,
+7804659651070,NotMayo,NotCo,mayonesa,670,g,4,4,4,2.69,
+7802351000448,Mayonesa Regular,Acuenta,mayonesa,800,g,4,4,4,2.69,nutriscore|nova
+7805000321550,Mayonesa Supreme,Hellmann's,mayonesa,735,g,4,5,4,2.69,
+7802810031037,Mermelada de Mora,Watt's,mermelada,225,g,3,4,4,1.75,
+7802200400023,Mermelada de Mora,Vivo,mermelada,200,g,3,5,4,1.75,
+7804000001189,Mermelada Frambuesa Sin Azúcar,En Línea,mermelada,200,g,3,4,4,1.75,nutriscore
+7807910035244,Mermelada de Mora,Cuisine & Co,mermelada,360,g,2,4,3,1.75,
+7804000233252,Mermelada de Durazno,Tía Lía,mermelada,250,g,2,4,4,1.69,nutriscore
+7802000017131,Papas Fritas Corte Americano,Lay's,papas fritas,150,g,2,4,4,1.4,
+7802420002182,Papas Fritas Rústicas Sal de Mar,Marco Polo,papas fritas,185,g,2,4,4,1.4,
+7802420150104,Papas Fritas,Marco Polo,papas fritas,400,g,1,4,4,1.4,
+7802800533565,Papas Fritas Sabor Original,Kryzpo,papas fritas,130,g,2,4,4,1.4,nova
+7804627651088,Chips de Vegetales,Buka,papas fritas,150,g,1,4,3,1.4,
+7808743604652,Quinoa,Lider,quinoa,400,g,5,1,1,5.85,
+7804651860494,Quinoa Blanca,Manare,quinoa,400,g,5,1,1,5.85,
+7801420001584,Quinoa,Banquete,quinoa,400,g,5,1,1,5.85,nutriscore|nova
+7800120749062,Tres Quinoas,Vivo,quinoa,250,g,5,1,1,5.85,
+7803600000370,Sal Fina,Lobos,sal,1000,g,1,,2,0.632,
+7809561700076,Sal Yodada,Biosal,sal,500,g,1,,4,0.632,
+7803515101018,Sal de Mar Gruesa,La Fuente Natural,sal,1000,g,1,,2,0.632,
+7803600002503,Sal de Selección,Lobos,sal,250,g,1,,2,0.632,
+7802000017803,"Granola Avena, Almendras y Miel",Quaker,granola,320,g,3,1,4,2.55,
+7804000002001,Granola Cranberries Sin Azúcar,En Línea,granola,320,g,3,2,4,3.4,
+7800120163172,Granola con Berries,Vivo,granola,330,g,3,3,4,2.55,nova
+7804000001998,Granola Sin Azúcar Añadida,En Línea,granola,320,g,2,3,4,2.55,
+7804646450297,Granola Mix Semillas,Mizos,granola,350,g,3,4,4,2.55,
+7801620011604,Néctar de Naranja,Watt's,nectar,1500,ml,3,5,4,0.693,
+7801620853396,Néctar de Naranja Light,Watt's,nectar,1500,ml,3,4,4,0.693,
+7802820175233,Néctar de Naranja,Del Valle,nectar,1750,ml,3,3,4,0.693,
+7802820700633,Néctar de Naranja 0% Azúcar,Andina del Valle,nectar,1500,ml,3,3,4,0.797,
+7804658020327,Jugo Orgánico Pura Manzana,AMA,nectar,1000,ml,4,4,1,0.797,
+7803468001762,Pan Integral Multigrano,Castaño,pan de molde,600,g,1,1,4,1.55,
+7803495003227,Pan de Molde,Lider,pan de molde,500,g,2,2,4,1.55,
+7803302000029,Pan de Centeno con Linaza,Baviera,pan de molde,900,g,1,1,3,0.779,
+7804643510024,Arroz Grano Largo Delgado,Doña Lupe,arroz,1000,g,3,2,1,2.02,nutriscore|nova
+7803110000198,Arroz Premium Grado 1,Banquete,arroz,2000,g,4,2,1,2.02,nutriscore|nova
+7802575001030,Cabellos de Ángel,Carozzi,fideos,400,g,2,1,1,1.98,
+7804608720161,Aceite de Oliva,Lider,aceite,1000,ml,5,2,2,0.983,nutriscore
+7802910000872,Manjar,Calo,manjar,920,g,2,5,4,2.06,
+7802950009408,El Manjar,Nestlé,manjar,200,g,2,5,4,2.06,

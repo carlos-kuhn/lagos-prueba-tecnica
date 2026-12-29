@@ -13,7 +13,12 @@ class Product(Base):
     category: Mapped[str] = mapped_column(String(60))
     quantity: Mapped[float]
     unit: Mapped[str] = mapped_column(String(5))
-    
+    green_score: Mapped[int | None]
+    nutriscore: Mapped[int | None]
+    nova: Mapped[int | None]
+    co2_per_kg: Mapped[float | None]
+    estimated: Mapped[str | None] = mapped_column(String(40))
+        
     prices: Mapped[list["Price"]] = relationship(back_populates="product")
     
 class Store(Base):
