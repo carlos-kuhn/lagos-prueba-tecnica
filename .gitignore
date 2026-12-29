@@ -1,0 +1,33 @@
+# --- Secretos ---
+.env
+.env.*
+!.env.example
+
+# --- Python (backend) ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Base de datos local ---
+*.db
+*.sqlite3
+
+# --- Node (frontend) ---
+node_modules/
+dist/
+*.local
+
+# --- Editor / sistema ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.github/modernize/
+
+# --- Logs ---
+*.log
+npm-debug.log*
