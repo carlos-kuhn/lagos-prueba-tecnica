@@ -2,11 +2,21 @@
 
 LiquiVerde es una plataforma de retail que ayuda a armar la lista de compras más sostenible posible dentro de un presupuesto. Analiza cada producto en tres ejes (económico, ambiental y social), genera la lista óptima con un algoritmo de mochila y muestra el ahorro y el CO₂ evitado frente a una compra promedio.
 
+### Demo en línea
+
+| | URL |
+|---|---|
+| **Aplicación** | https://lagos-prueba-tecnica.vercel.app |
+| API | https://lagos-prueba-tecnica.onrender.com |
+| Documentación de la API (Swagger) | https://lagos-prueba-tecnica.onrender.com/docs |
+
+> El backend usa el plan gratuito de Render, que suspende el servicio tras 15 minutos sin uso. **La primera petición puede tardar unos 50 segundos** mientras el servidor despierta; las siguientes responden al instante.
+
 ### Stack Elegido:
 - Frontend: React + Vite
 - Backend: Python (FastAPI)
 - Base de Datos: SQLite
-- Bonus: Docker + Docker Compose, tests con pytest
+- Bonus: Docker + Docker Compose, despliegue en la nube (Render + Vercel), tests con pytest, tema claro y oscuro
 
 ### Funcionalidades
 - **Lista optimizada:** el usuario elige categorías, cantidades y presupuesto, y obtiene la lista con mejor score promedio, la tienda recomendada, el ahorro y el CO₂ evitado. Puede comparar la lista óptima de cada tienda y elegir otra.
@@ -66,9 +76,56 @@ pytest -v
 
 Los tests cubren el scoring (cada fórmula, el precio por kg o litro, el precio más bajo entre tiendas y los datos faltantes, como la sal sin Nutri-Score) y la mochila (que respete el presupuesto, que detecte cuando no hay solución, el desempate por precio, el efecto de la cantidad y un caso donde un algoritmo voraz fallaría).
 
+Con Docker corriendo, también se pueden ejecutar dentro del contenedor:
+```bash
+docker compose exec backend pytest -v
+```
+
 ### Reiniciar la base de datos
 
 La base SQLite queda en `backend/data/app.db`. Si se borra, se regenera desde el dataset al volver a arrancar el backend.
+
+## Despliegue
+
+La aplicación está desplegada con planes gratuitos: el backend en [Render](https://render.com) y el frontend en [Vercel](https://vercel.com). Ambos se conectan al repositorio de GitHub y se vuelven a desplegar automáticamente con cada push a la rama `master`.
+
+### Backend en Render (Web Service)
+
+| Campo | Valor |
+|---|---|
+| Root Directory | `backend` |
+| Runtime | Python |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Instance Type | Free |
+
+Variables de entorno:
+
+| Variable | Valor |
+|---|---|
+| `PYTHON_VERSION` | `3.12.6` |
+| `CORS_ORIGINS` | `https://lagos-prueba-tecnica.vercel.app,http://localhost:5173` |
+
+La base SQLite se crea y se carga con el dataset en cada arranque, así que no hace falta una base de datos externa. Como el disco del plan gratuito es temporal, cualquier cambio se pierde al reiniciar, lo que no afecta a esta aplicación porque los datos vienen del dataset fijo.
+
+### Frontend en Vercel
+
+| Campo | Valor |
+|---|---|
+| Root Directory | `frontend` |
+| Framework Preset | Vite |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+
+Variable de entorno (Production y Preview):
+
+| Variable | Valor |
+|---|---|
+| `VITE_API_URL` | `https://lagos-prueba-tecnica.onrender.com` |
+
+`VITE_API_URL` se incorpora al compilar el frontend: si cambia, hay que volver a desplegar (Redeploy).
+
+**Orden recomendado:** primero el backend (para obtener su URL), luego el frontend con `VITE_API_URL` apuntando al backend y, por último, agregar la URL del frontend a `CORS_ORIGINS` en Render. El valor de `CORS_ORIGINS` debe llevar el origen exacto, sin `/` al final.
 
 ## APIs y variables de entorno
 
@@ -79,6 +136,7 @@ No se necesita ninguna API key. Todas las variables tienen un valor por defecto,
 | Variable | Dónde se usa | Valor por defecto | Descripción |
 |---|---|---|---|
 | `DATABASE_URL` | Backend | `sqlite:///./data/app.db` | Conexión a la base de datos (SQLAlchemy) |
+| `CORS_ORIGINS` | Backend | `http://localhost:5173` | Orígenes del frontend que pueden llamar a la API, separados por coma |
 | `VITE_API_URL` | Frontend | `http://localhost:8000` | URL del backend. En Docker la define `docker-compose.yml` |
 
 ### APIs públicas
