@@ -8,7 +8,7 @@ const QUICK_BUDGETS = [10000, 20000, 30000, 50000]
 const MAX_QUANTITY = 50
 
 // Generador de listas: el usuario elige categorías, cantidades y presupuesto
-export default function ShoppingList() {
+export default function ShoppingList({ onShowHelp }) {
   const [categories, setCategories] = useState([])
   const [items, setItems] = useState([
     { category: 'leche', quantity: 2 },
@@ -165,7 +165,7 @@ export default function ShoppingList() {
       </form>
 
       {error && <Message type="error" text={error} />}
-      {result && <ListResult result={result} />}
+      {result && <ListResult result={result} onShowHelp={onShowHelp} />}
     </section>
   )
 }

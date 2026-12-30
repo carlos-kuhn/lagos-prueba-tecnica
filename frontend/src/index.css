@@ -534,6 +534,12 @@ input:focus {
   margin: 1rem 0;
 }
 
+.indicators {
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
 .stat,
 .indicator {
   display: flex;
@@ -795,27 +801,17 @@ input:focus {
 }
 
 .score-help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
   margin-top: 1rem;
   padding: 0.75rem 1rem;
   border-radius: 12px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   font-size: 0.9rem;
-}
-
-.score-help summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--primary);
-}
-
-.score-help p,
-.score-help ul {
-  margin: 0.6rem 0 0;
-}
-
-.score-help ul {
-  padding-left: 1.2rem;
 }
 
 /* ---------- Scoring ---------- */
@@ -965,6 +961,313 @@ th {
   color: var(--primary);
 }
 
+/* ---------- Ítems de la lista (abren el detalle) ---------- */
+.result-items li {
+  padding: 0;
+}
+
+.result-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0.5rem;
+  background: none;
+  color: var(--text);
+  border-radius: 10px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.result-item:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.chevron {
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.positive-text {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.loading {
+  padding: 1rem 0;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- Ventana de detalle de producto ---------- */
+.modal {
+  width: min(760px, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+}
+
+.modal::backdrop {
+  background: rgba(8, 14, 10, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.modal .card {
+  margin: 0;
+}
+
+/* ---------- Ficha de Open Food Facts ---------- */
+.off-details h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.off-grid {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.off-grid img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 0.5rem;
+}
+
+.off-info {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.allergens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.allergen {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  text-transform: capitalize;
+}
+
+table.nutrition {
+  margin-top: 0;
+}
+
+table.nutrition td {
+  padding: 0.4rem 0.5rem;
+}
+
+.off-details a {
+  color: var(--primary);
+}
+
+/* ---------- Autocompletado ---------- */
+.combobox {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.combobox input {
+  width: 100%;
+  padding-left: 2.4rem;
+}
+
+.search-icon {
+  position: absolute;
+  left: 0.8rem;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.suggestion-list {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+  max-height: 360px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.suggestion-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.suggestion-list li.active {
+  background: var(--primary-soft);
+}
+
+.suggestion-icon {
+  width: 1.6rem;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.suggestion-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.suggestion-text small {
+  font-size: 0.78rem;
+}
+
+.suggestion-text mark {
+  background: none;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.type-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.type-tag.category {
+  background: color-mix(in srgb, #2b7de9 16%, transparent);
+  color: #2b7de9;
+}
+
+.type-tag.brand {
+  background: color-mix(in srgb, #b25ce0 16%, transparent);
+  color: #b25ce0;
+}
+
+.type-tag.product {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.results-title {
+  margin: 1.25rem 0 0.25rem;
+}
+
+.results-title h3 {
+  margin: 0;
+}
+
+/* ---------- ¿Cómo funciona? ---------- */
+.how .lead {
+  margin: 0.5rem 0 1rem;
+}
+
+.how p + p,
+.how h3 + p {
+  margin-top: 0.4rem;
+}
+
+.axes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.axis {
+  padding: 1rem;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+
+.axis ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.axis-title {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+.axis-title h3 {
+  margin: 0;
+}
+
+.axis-icon {
+  font-size: 1.6rem;
+}
+
+.formula {
+  margin: 0.6rem 0 0.3rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.scales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 0.4rem;
+}
+
+.scale-values {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.scale-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--muted);
+}
+
+.steps-list {
+  margin: 0.75rem 0 0;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
 /* ---------- Móvil ---------- */
 @media (max-width: 640px) {
   .app {
@@ -1023,5 +1326,30 @@ th {
   .price-list li .muted {
     grid-column: 1 / -1;
     text-align: left;
+  }
+
+  .tabs {
+    overflow-x: auto;
+  }
+
+  .tab {
+    white-space: nowrap;
+    font-size: 0.88rem;
+  }
+
+  .off-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .off-grid img {
+    max-height: 180px;
+  }
+
+  .result-item {
+    gap: 0.6rem;
+  }
+
+  .result-icon {
+    display: none;
   }
 }

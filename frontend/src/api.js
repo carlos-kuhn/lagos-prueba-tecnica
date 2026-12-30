@@ -24,5 +24,7 @@ export const api = {
   categories: () => request('/categories'),
   searchProducts: (q) => request(`/products?q=${encodeURIComponent(q)}`),
   product: (barcode) => request(`/products/${encodeURIComponent(barcode)}`),
+  // Foto, ingredientes y tabla nutricional: el backend los consulta en vivo a Open Food Facts
+  productDetails: (barcode) => request(`/products/${encodeURIComponent(barcode)}/details`),
   optimizeList: (body) => request('/lists/optimize', { method: 'POST', body: JSON.stringify(body) }),
 }

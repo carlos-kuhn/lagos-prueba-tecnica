@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import HowItWorks from './components/HowItWorks'
 import ProductSearch from './components/ProductSearch'
 import ShoppingList from './components/ShoppingList'
 import { useTheme } from './theme'
@@ -6,12 +7,19 @@ import { useTheme } from './theme'
 const TABS = [
   { id: 'list', label: 'Armar mi lista', icon: '🛒' },
   { id: 'search', label: 'Analizar producto', icon: '🔍' },
+  { id: 'how', label: '¿Cómo funciona?', icon: '💡' },
 ]
 
 export default function App() {
   const [tab, setTab] = useState('list')
   const { theme, toggleTheme } = useTheme()
   const isDark = theme === 'dark'
+
+  function goTo(id) {
+    setTab(id)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+  const showHelp = () => goTo('how')
 
   return (
     <div className="app">
@@ -43,7 +51,7 @@ export default function App() {
               role="tab"
               aria-selected={tab === t.id}
               className={tab === t.id ? 'tab active' : 'tab'}
-              onClick={() => setTab(t.id)}
+              onClick={() => goTo(t.id)}
             >
               <span aria-hidden="true">{t.icon}</span> {t.label}
             </button>
@@ -54,10 +62,13 @@ export default function App() {
       {/* Los dos paneles quedan montados: al cambiar de pestaña no se pierde la lista ni la búsqueda */}
       <main>
         <div hidden={tab !== 'list'}>
-          <ShoppingList />
+          <ShoppingList onShowHelp={showHelp} />
         </div>
         <div hidden={tab !== 'search'}>
-          <ProductSearch />
+          <ProductSearch onShowHelp={showHelp} />
+        </div>
+        <div hidden={tab !== 'how'}>
+          <HowItWorks onStart={() => goTo('list')} />
         </div>
       </main>
 

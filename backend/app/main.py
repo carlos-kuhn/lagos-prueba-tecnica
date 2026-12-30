@@ -13,7 +13,7 @@ from app.models import Price, Product
 from app.schemas import OptimizeRequest
 from app.seed import seed_database
 from app.shopping_list import ShoppingListError, build_shopping_list
-
+from app.open_food_facts import OpenFoodFactsError, fetch_product_details
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -94,6 +94,16 @@ def analyze_product(barcode: str, db: Session = Depends(get_db)):
         "prices": [{"store": p.store.name, "price": p.price} for p in prices],
     }
 
+@app.get("/products/{barcode}/details")
+def product_details(barcode: str, db: Session = Depends(get_db)):
+    """Foto, ingredientes, alérgenos y tabla nutricional, consultados en vivo a Open Food Facts."""
+    if db.scalar(select(Product.id).where(Product.barcode == barcode)) is None:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+    try:
+        return fetch_product_details(barcode)
+    except OpenFoodFactsError as error:
+        # 502: el error es del servicio externo, no de la petición del usuario
+        raise HTTPException(status_code=502, detail=str(error))
 
 @app.post("/lists/optimize")
 def optimize_list(request: OptimizeRequest, db: Session = Depends(get_db)):

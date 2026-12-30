@@ -1,12 +1,16 @@
 import { useState } from 'react'
-import { categoryIcon, categoryLabel, clp, scoreLabel } from '../format'
+import { categoryIcon, categoryLabel, clp, kg, scoreLabel } from '../format'
+import ProductModal from './ProductModal'
 import ScoreBadge from './ScoreBadge'
 import ScoreHelp from './ScoreHelp'
 
 // Resultado de la mochila: la mejor lista, su ahorro e impacto, y la comparación entre tiendas.
-// El usuario puede elegir otra tienda en la comparación para ver la lista óptima de esa tienda.
-export default function ListResult({ result }) {
+// El usuario puede elegir otra tienda en la comparación y abrir el detalle de cada producto.
+export default function ListResult({ result, onShowHelp }) {
   const [selectedStoreId, setSelectedStoreId] = useState(null)
+  const [openBarcode, setOpenBarcode] = useState(null)
+
+  const modal = openBarcode && <ProductModal barcode={openBarcode} onClose={() => setOpenBarcode(null)} />
 
   if (!result.feasible) {
     return (
@@ -18,7 +22,8 @@ export default function ListResult({ result }) {
             {result.suggestion.store.name}:
           </p>
         </div>
-        <ListTable list={result.suggestion} />
+        <ListItems list={result.suggestion} onOpen={setOpenBarcode} />
+        {modal}
       </div>
     )
   }
@@ -28,6 +33,8 @@ export default function ListResult({ result }) {
   const shown = lists.find((list) => list.store.id === selectedStoreId) ?? best
   const isBest = shown === best
   const budgetUsed = Math.min(100, (shown.total_price / result.budget) * 100)
+  const saves = shown.savings >= 0
+  const lessCo2 = shown.co2_avoided_kg >= 0
 
   return (
     <div className="card result">
@@ -65,24 +72,27 @@ export default function ListResult({ result }) {
           value={<ScoreBadge value={shown.average_score} />}
           hint={scoreLabel(shown.average_score)}
         />
+        {/* Comparación con una compra promedio: se dice en palabras, sin signos negativos.
+            Pagar más no es un error: es el precio de elegir productos más sostenibles. */}
         <Stat
           icon="💰"
-          label={shown.savings >= 0 ? 'Ahorro' : 'Sobrecosto'}
-          value={clp(Math.abs(shown.savings))}
-          hint="vs. una compra promedio"
-          tone={shown.savings >= 0 ? 'positive' : 'negative'}
+          label="Frente a una compra promedio"
+          value={saves ? `Ahorras ${clp(shown.savings)}` : `Pagas ${clp(-shown.savings)} más`}
+          hint={saves ? 'eligiendo mejor en cada categoría' : 'a cambio de productos más sostenibles'}
+          tone={saves ? 'positive' : undefined}
         />
         <Stat
           icon="🌍"
-          label={shown.co2_avoided_kg >= 0 ? 'CO₂ evitado' : 'CO₂ adicional'}
-          value={`${Math.abs(shown.co2_avoided_kg)} kg`}
-          hint="vs. una compra promedio"
-          tone={shown.co2_avoided_kg >= 0 ? 'positive' : 'negative'}
+          label="Huella de carbono"
+          value={lessCo2 ? `Evitas ${kg(shown.co2_avoided_kg)}` : `${kg(-shown.co2_avoided_kg)} más`}
+          hint={lessCo2 ? 'de CO₂ frente a una compra promedio' : 'de CO₂ que una compra promedio'}
+          tone={lessCo2 ? 'positive' : undefined}
         />
       </div>
 
-      <ListTable list={shown} />
-      <ScoreHelp />
+      <p className="hint">Toca un producto para ver su detalle.</p>
+      <ListItems list={shown} onOpen={setOpenBarcode} />
+      <ScoreHelp onShowHelp={onShowHelp} />
 
       {result.alternatives.length > 0 && (
         <>
@@ -95,7 +105,7 @@ export default function ListResult({ result }) {
                   <th>Tienda</th>
                   <th className="number">Total</th>
                   <th className="number">Score</th>
-                  <th className="number">Ahorro</th>
+                  <th className="number">vs. compra promedio</th>
                 </tr>
               </thead>
               <tbody>
@@ -113,7 +123,9 @@ export default function ListResult({ result }) {
                     </td>
                     <td className="number">{clp(list.total_price)}</td>
                     <td className="number">{list.average_score}</td>
-                    <td className="number">{clp(list.savings)}</td>
+                    <td className={`number ${list.savings >= 0 ? 'positive-text' : 'muted'}`}>
+                      {list.savings >= 0 ? `ahorras ${clp(list.savings)}` : `${clp(-list.savings)} más`}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -121,31 +133,37 @@ export default function ListResult({ result }) {
           </div>
         </>
       )}
+      {modal}
     </div>
   )
 }
 
-function ListTable({ list }) {
+function ListItems({ list, onOpen }) {
   return (
     <ul className="result-items">
       {list.items.map((item) => (
         <li key={item.category}>
-          <span className="result-icon" aria-hidden="true">
-            {categoryIcon(item.category)}
-          </span>
-          <div className="result-product">
-            <strong>{item.name}</strong>
-            <span className="muted">
-              {item.brand} · {categoryLabel(item.category)}
+          <button className="result-item" onClick={() => onOpen(item.barcode)}>
+            <span className="result-icon" aria-hidden="true">
+              {categoryIcon(item.category)}
             </span>
-          </div>
-          <div className="result-price">
-            <strong>{clp(item.subtotal)}</strong>
-            <span className="muted">
-              {item.quantity} × {clp(item.unit_price)}
+            <span className="result-product">
+              <strong>{item.name}</strong>
+              <span className="muted">
+                {item.brand} · {categoryLabel(item.category)}
+              </span>
             </span>
-          </div>
-          <ScoreBadge value={item.score} size="small" />
+            <span className="result-price">
+              <strong>{clp(item.subtotal)}</strong>
+              <span className="muted">
+                {item.quantity} × {clp(item.unit_price)}
+              </span>
+            </span>
+            <ScoreBadge value={item.score} size="small" />
+            <span className="chevron" aria-hidden="true">
+              ›
+            </span>
+          </button>
         </li>
       ))}
     </ul>

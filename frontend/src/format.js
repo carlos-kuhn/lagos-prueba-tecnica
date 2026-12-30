@@ -7,6 +7,16 @@ export const clp = (value) => {
 // Green-Score y Nutri-Score se guardan como 1..5 (1 = A)
 export const letter = (value) => (value == null ? 'No aplica' : 'ABCDE'[value - 1])
 
+// Kilos con coma decimal, como se escribe en Chile: 0.07 → "0,07 kg"
+export const kg = (value) => `${value.toLocaleString('es-CL', { maximumFractionDigits: 2 })} kg`
+
+// Para buscar sin importar mayúsculas ni tildes: "Atún" → "atun"
+export const normalize = (text) =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
 export const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1)
 
 export const scoreLevel = (score) => (score >= 70 ? 'good' : score >= 45 ? 'medium' : 'bad')

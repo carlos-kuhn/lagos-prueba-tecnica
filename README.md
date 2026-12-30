@@ -16,11 +16,12 @@ LiquiVerde es una plataforma de retail que ayuda a armar la lista de compras má
 - Frontend: React + Vite
 - Backend: Python (FastAPI)
 - Base de Datos: SQLite
-- Bonus: Docker + Docker Compose, despliegue en la nube (Render + Vercel), tests con pytest, tema claro y oscuro
+- Bonus: Docker + Docker Compose, despliegue en la nube (Render + Vercel), tests con pytest, tema claro y oscuro, ficha del producto con Open Food Facts en vivo
 
 ### Funcionalidades
 - **Lista optimizada:** el usuario elige categorías, cantidades y presupuesto, y obtiene la lista con mejor score promedio, la tienda recomendada, el ahorro y el CO₂ evitado. Puede comparar la lista óptima de cada tienda y elegir otra.
-- **Análisis de productos:** búsqueda por nombre, marca o código de barras, con el scoring de los tres ejes, Green-Score, Nutri-Score, NOVA, CO₂ y el precio en cada tienda.
+- **Análisis de productos:** búsqueda con autocompletado (productos, marcas y categorías) o por código de barras, con el scoring de los tres ejes, Green-Score, Nutri-Score, NOVA, CO₂, el precio en cada tienda y la ficha de Open Food Facts (foto, ingredientes, alérgenos y tabla nutricional).
+- **¿Cómo funciona?:** explicación del score y de la lista optimizada para el usuario, con un ejemplo.
 
 ## Instrucciones de ejecución
 
@@ -74,7 +75,7 @@ cd backend
 pytest -v
 ```
 
-Los tests cubren el scoring (cada fórmula, el precio por kg o litro, el precio más bajo entre tiendas y los datos faltantes, como la sal sin Nutri-Score) y la mochila (que respete el presupuesto, que detecte cuando no hay solución, el desempate por precio, el efecto de la cantidad y un caso donde un algoritmo voraz fallaría).
+Los tests cubren el scoring (cada fórmula, el precio por kg o litro, el precio más bajo entre tiendas y los datos faltantes, como la sal sin Nutri-Score) la mochila (que respete el presupuesto, que detecte cuando no hay solución, el desempate por precio, el efecto de la cantidad y un caso donde un algoritmo voraz fallaría) y el cliente de Open Food Facts (la lectura de la ficha, la caché, el `User-Agent`, el timeout y los errores de la API). Los tests de Open Food Facts simulan la API, así que no necesitan conexión a internet.
 
 Con Docker corriendo, también se pueden ejecutar dentro del contenedor:
 ```bash
@@ -136,13 +137,15 @@ No se necesita ninguna API key. Todas las variables tienen un valor por defecto,
 | Variable | Dónde se usa | Valor por defecto | Descripción |
 |---|---|---|---|
 | `DATABASE_URL` | Backend | `sqlite:///./data/app.db` | Conexión a la base de datos (SQLAlchemy) |
+| `OFF_USER_AGENT` | Backend | `LiquiVerde/1.0 (prueba tecnica)` | Identificación de la aplicación ante Open Food Facts |
 | `CORS_ORIGINS` | Backend | `http://localhost:5173` | Orígenes del frontend que pueden llamar a la API, separados por coma |
 | `VITE_API_URL` | Frontend | `http://localhost:8000` | URL del backend. En Docker la define `docker-compose.yml` |
 
 ### APIs públicas
 
 - **Open Food Facts:** se usó para construir el dataset. De cada producto se obtuvo el código de barras, el nombre, la cantidad, el Green-Score, el Nutri-Score, el NOVA y el CO₂ por kg (datos de Agribalyse). La búsqueda se hizo con `search.openfoodfacts.org`, porque los endpoints de búsqueda indicados en el enunciado (`/api/v2/search`) hoy requieren una cuenta; la consulta por código de barras (`/api/v2/product/{barcode}`) sigue siendo pública.
-- **La aplicación no consulta APIs externas en tiempo de ejecución.** Es una decisión de diseño: con un dataset fijo, la optimización es reproducible, los tests son deterministas y la aplicación no depende de la disponibilidad ni de los límites de peticiones de servicios externos (Open Food Facts responde `429 Too Many Requests` con consultas seguidas).
+- **Los algoritmos usan solo el dataset fijo.** Es una decisión de diseño: la optimización es reproducible, los tests son deterministas y la lista optimizada no depende de la disponibilidad ni de los límites de peticiones de servicios externos (Open Food Facts responde `429 Too Many Requests` con consultas seguidas).
+- **La ficha del producto sí consulta Open Food Facts en vivo** (`GET /products/{barcode}/details`): la foto del envase, los ingredientes, los alérgenos y la tabla nutricional se obtienen por código de barras desde `backend/app/open_food_facts.py`. Ese cliente envía un `User-Agent` propio (como pide Open Food Facts), usa un timeout de 8 segundos, guarda las respuestas en una caché en memoria por 24 horas y convierte cualquier falla de la API en un error `502` con un mensaje claro. Si Open Food Facts no responde, solo falta esa ficha: el análisis, el scoring y la lista siguen funcionando.
 - **Precios (Tesco API):** no existe una API pública de precios de supermercados chilenos, así que los precios y las tiendas del dataset son simulados, en rangos realistas en pesos chilenos.
 - **Carbon Interface:** no se usó, porque sus estimaciones son para electricidad, vuelos y envíos, no para alimentos. El CO₂ de Open Food Facts es específico de cada producto.
 
@@ -153,6 +156,7 @@ No se necesita ninguna API key. Todas las variables tienen un valor por defecto,
 | `GET` | `/categories` | Categorías disponibles y cantidad de productos de cada una |
 | `GET` | `/products?q=&category=` | Búsqueda por nombre, marca o código de barras, con el scoring de cada producto |
 | `GET` | `/products/{barcode}` | Análisis de un producto: scoring, indicadores, valores estimados y precio en cada tienda. `404` si no existe |
+| `GET` | `/products/{barcode}/details` | Ficha consultada en vivo a Open Food Facts: foto, ingredientes, alérgenos y tabla nutricional. `502` si la API externa falla |
 | `POST` | `/lists/optimize` | Lista optimizada (mochila), alternativas por tienda, ahorro y CO₂ evitado. `422` si la entrada no es válida |
 
 Ejemplo de `POST /lists/optimize`:
@@ -184,6 +188,7 @@ backend/
 │   ├── schemas.py           # validación de la entrada de la API
 │   ├── seed.py              # carga del dataset
 │   ├── shopping_list.py     # arma las opciones por tienda, calcula ahorro e impacto
+│   ├── open_food_facts.py   # cliente de Open Food Facts (ficha del producto, con caché)
 │   └── algorithms/
 │       ├── scoring.py       # scoring de sostenibilidad
 │       └── knapsack.py      # mochila de elección múltiple (función pura)
@@ -268,4 +273,4 @@ Además, Claude generó los datasets en base a productos reales y estimó los pu
 
 En el backend, el modelo de datos, la carga del dataset y el scoring los escribí yo con guía de Claude, que además corrigió la versión final de la carga del dataset. El código de la mochila, el servicio de listas, los endpoints y los tests lo escribió Claude a partir del diseño y los supuestos que definí, y yo lo revisé, lo probé y lo documenté.
 
-El frontend lo desarrolló Claude a partir de mis indicaciones sobre las funcionalidades y el comportamiento de la interfaz (por ejemplo, poder elegir otra tienda en la comparación para ver su lista). Incluye la pantalla de lista optimizada, el análisis de productos, el cliente de la API y su configuración en Docker. Yo lo revisé y lo probé.
+El frontend lo desarrolló Claude a partir de mis indicaciones sobre las funcionalidades y el comportamiento de la interfaz (por ejemplo, poder elegir otra tienda en la comparación para ver su lista, el tema claro y oscuro, el autocompletado y la pestaña que explica el score). Incluye la pantalla de lista optimizada, el análisis de productos, el cliente de la API y su configuración en Docker. Yo lo revisé y lo probé. También escribió el cliente de Open Food Facts para la ficha del producto y sus tests.

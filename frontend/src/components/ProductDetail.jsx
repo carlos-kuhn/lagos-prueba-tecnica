@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { categoryIcon, categoryLabel, clp, letter, scoreLabel } from '../format'
 import Message from './Message'
+import OpenFoodFactsDetails from './OpenFoodFactsDetails'
 import ScoreBadge from './ScoreBadge'
 import ScoreBars from './ScoreBars'
 import ScoreHelp from './ScoreHelp'
 
-// Análisis completo de un producto: scoring, indicadores de sostenibilidad y precios por tienda
-export default function ProductDetail({ barcode, onBack }) {
+// Análisis completo de un producto: scoring, indicadores, precios por tienda y la ficha de Open Food Facts
+export default function ProductDetail({ barcode, onBack, backLabel = '← Volver a los resultados', onShowHelp }) {
   const [product, setProduct] = useState(null)
   const [error, setError] = useState(null)
 
@@ -17,15 +18,15 @@ export default function ProductDetail({ barcode, onBack }) {
   }, [barcode])
 
   if (error) return <Message type="error" text={error} onBack={onBack} />
-  if (!product) return <p className="muted center">Cargando análisis…</p>
+  if (!product) return <p className="muted center loading">Cargando análisis…</p>
 
   const isEstimated = (field) => product.estimated.includes(field)
   const cheapest = product.prices[0]?.price
 
   return (
-    <article className="card">
+    <article className="card product-detail">
       <button className="link" onClick={onBack}>
-        ← Volver a los resultados
+        {backLabel}
       </button>
 
       <header className="product-header">
@@ -58,7 +59,7 @@ export default function ProductDetail({ barcode, onBack }) {
           <span className={`grade nova-${product.nova}`}>{product.nova ?? '—'}</span>
         </Indicator>
         <Indicator label="CO₂" hint="kg por kg de producto" estimated={isEstimated('co2_per_kg')}>
-          <span className="co2">{product.co2_per_kg}</span>
+          <span className="co2">{product.co2_per_kg?.toLocaleString('es-CL') ?? '—'}</span>
         </Indicator>
       </div>
       {product.estimated.length > 0 && (
@@ -76,7 +77,8 @@ export default function ProductDetail({ barcode, onBack }) {
         ))}
       </ul>
 
-      <ScoreHelp />
+      <OpenFoodFactsDetails barcode={product.barcode} />
+      <ScoreHelp onShowHelp={onShowHelp} />
     </article>
   )
 }
