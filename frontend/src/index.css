@@ -1322,6 +1322,74 @@ table.nutrition td {
   min-width: 0;
 }
 
+/* ---------- Alternativas (sustitución inteligente) ---------- */
+.alternative-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.alternative {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.alternative:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.alternative:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.alternative-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.alternative-info .muted {
+  font-size: 0.85rem;
+}
+
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+}
+
+.reason {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.reason.good {
+  background: var(--primary-soft);
+  border-color: transparent;
+  color: var(--primary);
+}
+
 /* ---------- Móvil ---------- */
 @media (max-width: 640px) {
   .app {

@@ -16,11 +16,13 @@ LiquiVerde es una plataforma de retail que ayuda a armar la lista de compras má
 - Frontend: React + Vite
 - Backend: Python (FastAPI)
 - Base de Datos: SQLite
-- Bonus: Docker + Docker Compose, despliegue en la nube (Render + Vercel), tests con pytest, tema claro y oscuro, ficha del producto con Open Food Facts en vivo
+- Bonus: Docker + Docker Compose, despliegue en la nube (Render + Vercel), tests con pytest, tema claro y oscuro, ficha del producto con Open Food Facts en vivo, PWA instalable
 
 ### Funcionalidades
 - **Lista optimizada:** el usuario elige categorías, cantidades y presupuesto, y obtiene la lista con mejor score promedio, la tienda recomendada, el ahorro y el CO₂ evitado. Puede comparar la lista óptima de cada tienda y elegir otra.
 - **Análisis de productos:** búsqueda con autocompletado (productos, marcas y categorías) o por código de barras, con el scoring de los tres ejes, Green-Score, Nutri-Score, NOVA, CO₂, el precio en cada tienda y la ficha de Open Food Facts (foto, ingredientes, alérgenos y tabla nutricional).
+- **Alternativas mejores:** en el análisis de cada producto se sugieren hasta 3 alternativas de su categoría, con el motivo (más score, ahorro o menos CO₂).
+- **App instalable (PWA):** desde la demo en línea se puede instalar en el celular o el computador ("Agregar a pantalla de inicio" en Android, o el ícono de instalar en la barra de direcciones de Chrome). La interfaz carga sin conexión y muestra las últimas consultas guardadas.
 - **¿Cómo funciona?:** explicación del score y de la lista optimizada para el usuario, con un ejemplo.
 
 ## Instrucciones de ejecución
@@ -68,6 +70,8 @@ npm install
 npm run dev
 ```
 
+> La PWA solo se activa en la versión compilada (`npm run build`), como la de Vercel. En el modo de desarrollo (`npm run dev` o Docker) no se registra el *service worker*, para que los cambios se vean al instante.
+
 ### Tests
 
 ```bash
@@ -75,7 +79,7 @@ cd backend
 pytest -v
 ```
 
-Los tests cubren el scoring (cada fórmula, el precio por kg o litro, el precio más bajo entre tiendas y los datos faltantes, como la sal sin Nutri-Score) la mochila (que respete el presupuesto, que detecte cuando no hay solución, el desempate por precio, el efecto de la cantidad y un caso donde un algoritmo voraz fallaría) y el cliente de Open Food Facts (la lectura de la ficha, la caché, el `User-Agent`, el timeout y los errores de la API). Los tests de Open Food Facts simulan la API, así que no necesitan conexión a internet.
+Los tests cubren el scoring (cada fórmula, el precio por kg o litro, el precio más bajo entre tiendas y los datos faltantes, como la sal sin Nutri-Score) la sustitución (que no se sugiera a sí mismo, que descarte opciones peores o mucho menos sostenibles, que prefiera envases de tamaño parecido y el cálculo del ahorro y del CO₂ para la misma cantidad), la mochila (que respete el presupuesto, que detecte cuando no hay solución, el desempate por precio, el efecto de la cantidad y un caso donde un algoritmo voraz fallaría) y el cliente de Open Food Facts (la lectura de la ficha, la caché, el `User-Agent`, el timeout y los errores de la API). Los tests de Open Food Facts simulan la API, así que no necesitan conexión a internet.
 
 Con Docker corriendo, también se pueden ejecutar dentro del contenedor:
 ```bash
@@ -156,6 +160,7 @@ No se necesita ninguna API key. Todas las variables tienen un valor por defecto,
 | `GET` | `/categories` | Categorías disponibles y cantidad de productos de cada una |
 | `GET` | `/products?q=&category=` | Búsqueda por nombre, marca o código de barras, con el scoring de cada producto |
 | `GET` | `/products/{barcode}` | Análisis de un producto: scoring, indicadores, valores estimados y precio en cada tienda. `404` si no existe |
+| `GET` | `/products/{barcode}/alternatives` | Sustitución inteligente: hasta 3 alternativas de la misma categoría, con la ganancia de score, el ahorro y el CO₂ evitado. `404` si no existe |
 | `GET` | `/products/{barcode}/details` | Ficha consultada en vivo a Open Food Facts: foto, ingredientes, alérgenos y tabla nutricional. `502` si la API externa falla |
 | `POST` | `/lists/optimize` | Lista optimizada (mochila), alternativas por tienda, ahorro y CO₂ evitado. `422` si la entrada no es válida |
 
@@ -191,7 +196,8 @@ backend/
 │   ├── open_food_facts.py   # cliente de Open Food Facts (ficha del producto, con caché)
 │   └── algorithms/
 │       ├── scoring.py       # scoring de sostenibilidad
-│       └── knapsack.py      # mochila de elección múltiple (función pura)
+│       ├── knapsack.py      # mochila de elección múltiple (función pura)
+│       └── substitution.py  # sustitución inteligente de productos (función pura)
 ├── seed/                    # dataset de ejemplo (CSV)
 └── tests/
 frontend/
@@ -266,6 +272,30 @@ co2_evitado_kg = Σ (CO₂ promedio de la categoría − CO₂ elegido) × canti
 ```
 donde el CO₂ de un producto es `co2_per_kg × cantidad / 1000`. Si el resultado es negativo, la interfaz lo muestra como sobrecosto o CO₂ adicional.
 
+### Sustitución Inteligente de Productos
+
+Dado un producto, el algoritmo sugiere hasta 3 alternativas de su **misma categoría** que sean una mejor compra. Combina tres criterios: sostenibilidad, ahorro y similitud del envase. Es una función pura (`backend/app/algorithms/substitution.py`) que recibe los datos ya calculados y no usa la base de datos.
+
+Para cada candidato de la categoría (excepto el mismo producto):
+
+```
+ganancia_score = score_candidato − score_original
+ahorro_pct     = 100 × (precio_kg_original − precio_kg_candidato) / precio_kg_original
+beneficio      = ganancia_score + 0,5 × ahorro_pct
+similitud      = 0,5 + 0,5 × min(tamaño_original, tamaño_candidato) / max(tamaño_original, tamaño_candidato)
+rank           = beneficio × similitud
+```
+
+- **Beneficio:** cada punto de score vale lo mismo que un 2 % de ahorro. Así una alternativa puede convenir por ser más sostenible, más barata o ambas cosas.
+- **Similitud:** vale 1 si los envases son del mismo tamaño y baja hasta 0,5 cuanto más distintos son. Así se sugieren primero los reemplazos naturales (un yogur de 155 g por otro de 120 g, antes que por uno de 800 g).
+- **Filtros:** solo se sugieren alternativas con beneficio positivo y que no pierdan más de 5 puntos de score. Nunca se recomienda algo más barato pero mucho menos sostenible.
+- **Ahorro y CO₂ para la misma cantidad:** se calculan para la cantidad del producto original, usando el precio por kilo o litro (el mejor entre tiendas). Por ejemplo, *"Ahorras $78 por 120 g"*.
+- Las alternativas se ordenan por `rank`, de mayor a menor. Si el producto ya es de los mejores de su categoría, no se sugiere nada.
+
+Complejidad: `O(n log n)` por producto, donde `n` es la cantidad de productos de la categoría.
+
+**Limitación:** las alternativas se buscan dentro de la misma categoría del dataset. Por ejemplo, la categoría "aceite" incluye aceites de oliva y vegetales, así que para un aceite de oliva se pueden sugerir aceites vegetales más baratos.
+
 ## Uso de IA
 
 Utilicé Claude para ayudarme a inicializar el proyecto, ordenar prioridades y estimar tiempos.
@@ -273,4 +303,4 @@ Además, Claude generó los datasets en base a productos reales y estimó los pu
 
 En el backend, el modelo de datos, la carga del dataset y el scoring los escribí yo con guía de Claude, que además corrigió la versión final de la carga del dataset. El código de la mochila, el servicio de listas, los endpoints y los tests lo escribió Claude a partir del diseño y los supuestos que definí, y yo lo revisé, lo probé y lo documenté.
 
-El frontend lo desarrolló Claude a partir de mis indicaciones sobre las funcionalidades y el comportamiento de la interfaz (por ejemplo, poder elegir otra tienda en la comparación para ver su lista, el tema claro y oscuro, el autocompletado y la pestaña que explica el score). Incluye la pantalla de lista optimizada, el análisis de productos, el cliente de la API y su configuración en Docker. Yo lo revisé y lo probé. También escribió el cliente de Open Food Facts para la ficha del producto y sus tests.
+El frontend lo desarrolló Claude a partir de mis indicaciones sobre las funcionalidades y el comportamiento de la interfaz (por ejemplo, poder elegir otra tienda en la comparación para ver su lista, el tema claro y oscuro, el autocompletado y la pestaña que explica el score). Incluye la pantalla de lista optimizada, el análisis de productos, el cliente de la API y su configuración en Docker. Yo lo revisé y lo probé. También escribió el cliente de Open Food Facts para la ficha del producto, el algoritmo de sustitución inteligente (a partir de los criterios que acordamos: sostenibilidad, ahorro y similitud del envase) y los tests de ambos.

@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.algorithms.substitution import Candidate, find_substitutes
 from app.algorithms.scoring import score_product
 from app.db import Base, SessionLocal, engine, get_db
 from app.models import Price, Product
@@ -93,6 +94,49 @@ def analyze_product(barcode: str, db: Session = Depends(get_db)):
         "estimated": product.estimated.split("|") if product.estimated else [],
         "prices": [{"store": p.store.name, "price": p.price} for p in prices],
     }
+
+@app.get("/products/{barcode}/alternatives")
+def product_alternatives(barcode: str, db: Session = Depends(get_db)):
+    """Sustitución inteligente: hasta 3 alternativas de la misma categoría que son una mejor compra."""
+    product = db.scalar(select(Product).where(Product.barcode == barcode))
+    if product is None:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+
+    same_category = {p.id: p for p in db.scalars(select(Product).where(Product.category == product.category))}
+    # Mejor precio de cada producto de la categoría entre todas las tiendas (una sola consulta)
+    best_prices = dict(
+        db.execute(
+            select(Price.product_id, func.min(Price.price))
+            .join(Product)
+            .where(Product.category == product.category)
+            .group_by(Price.product_id)
+        ).all()
+    )
+    candidates = {
+        p.id: Candidate(
+            product_id=p.id,
+            score=score_product(db, p.id)["total"],
+            unit_price=best_prices[p.id] / p.quantity * 1000,  # precio por kg o litro
+            quantity=p.quantity,
+            co2_per_kg=p.co2_per_kg,
+        )
+        for p in same_category.values()
+        if p.id in best_prices
+    }
+    if product.id not in candidates:
+        return []  # sin precio no se puede comparar
+
+    return [
+        {
+            **_product_summary(db, same_category[s.candidate.product_id]),
+            "best_price": best_prices[s.candidate.product_id],
+            "score_gain": round(s.score_gain, 1),
+            "savings": round(s.savings),
+            "co2_saved_kg": round(s.co2_saved_kg, 2),
+            "similarity": round(s.similarity, 2),
+        }
+        for s in find_substitutes(candidates[product.id], list(candidates.values()))
+    ]
 
 @app.get("/products/{barcode}/details")
 def product_details(barcode: str, db: Session = Depends(get_db)):

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
+import Alternatives from './Alternatives'
 import { categoryIcon, categoryLabel, clp, letter, scoreLabel } from '../format'
 import Message from './Message'
 import OpenFoodFactsDetails from './OpenFoodFactsDetails'
@@ -8,7 +9,13 @@ import ScoreBars from './ScoreBars'
 import ScoreHelp from './ScoreHelp'
 
 // Análisis completo de un producto: scoring, indicadores, precios por tienda y la ficha de Open Food Facts
-export default function ProductDetail({ barcode, onBack, backLabel = '← Volver a los resultados', onShowHelp }) {
+export default function ProductDetail({
+  barcode,
+  onBack,
+  backLabel = '← Volver a los resultados',
+  onShowHelp,
+  onSelectProduct,
+}) {
   const [product, setProduct] = useState(null)
   const [error, setError] = useState(null)
 
@@ -77,6 +84,12 @@ export default function ProductDetail({ barcode, onBack, backLabel = '← Volver
         ))}
       </ul>
 
+      <Alternatives
+        barcode={product.barcode}
+        quantity={product.quantity}
+        unit={product.unit}
+        onSelect={onSelectProduct}
+      />
       <OpenFoodFactsDetails barcode={product.barcode} />
       <ScoreHelp onShowHelp={onShowHelp} />
     </article>

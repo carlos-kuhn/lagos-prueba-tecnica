@@ -145,7 +145,16 @@ export default function ProductSearch({ onShowHelp }) {
       {error && <Message type="error" text={error} />}
 
       {selected && (
-        <ProductDetail key={selected} barcode={selected} onBack={() => setSelected(null)} onShowHelp={onShowHelp} />
+        <ProductDetail
+          key={selected}
+          barcode={selected}
+          onBack={() => setSelected(null)}
+          onShowHelp={onShowHelp}
+          onSelectProduct={(barcode) => {
+            setSelected(barcode)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
+        />
       )}
 
       {!selected && results?.products.length === 0 && (

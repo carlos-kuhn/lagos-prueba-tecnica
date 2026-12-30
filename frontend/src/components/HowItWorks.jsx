@@ -100,6 +100,15 @@ export default function HowItWorks({ onStart }) {
           mostramos cuánto más pagas, y tú decides. Tu presupuesto siempre se respeta.
         </p>
 
+        <h3>Alternativas mejores</h3>
+        <p>
+          En el análisis de cada producto, LiquiVerde sugiere hasta tres alternativas de su misma categoría. Para
+          cada una calcula un <strong>beneficio</strong>: los puntos de score que ganas más medio punto por cada 1 %
+          que ahorras por kilo. Después lo ajusta según qué tan <strong>parecido es el tamaño del envase</strong>, para
+          sugerir primero reemplazos naturales. Nunca sugiere algo más barato que sea mucho menos sostenible (más de 5
+          puntos de score menos).
+        </p>
+
         {onStart && (
           <button className="primary-action" onClick={onStart}>
             Armar mi lista →
