@@ -1,14 +1,141 @@
 # Prueba técnica Grupo Lagos (LiquiVerde)
 
+LiquiVerde es una plataforma de retail que ayuda a armar la lista de compras más sostenible posible dentro de un presupuesto. Analiza cada producto en tres ejes (económico, ambiental y social), genera la lista óptima con un algoritmo de mochila y muestra el ahorro y el CO₂ evitado frente a una compra promedio.
+
 ### Stack Elegido:
 - Frontend: React + Vite
 - Backend: Python (FastAPI)
 - Base de Datos: SQLite
-- Bonus: Docker + Docker Compose
+- Bonus: Docker + Docker Compose, tests con pytest
+
+### Funcionalidades
+- **Lista optimizada:** el usuario elige categorías, cantidades y presupuesto, y obtiene la lista con mejor score promedio, la tienda recomendada, el ahorro y el CO₂ evitado. Puede comparar la lista óptima de cada tienda y elegir otra.
+- **Análisis de productos:** búsqueda por nombre, marca o código de barras, con el scoring de los tres ejes, Green-Score, Nutri-Score, NOVA, CO₂ y el precio en cada tienda.
 
 ## Instrucciones de ejecución
 
+### Opción 1: Docker (recomendada)
+
+Requisito: [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto.
+
+```bash
+git clone https://github.com/carlos-kuhn/lagos-prueba-tecnica.git
+cd lagos-prueba-tecnica
+cp .env.example .env        # en PowerShell: Copy-Item .env.example .env
+docker compose up --build
+```
+
+La primera vez tarda uno o dos minutos. Después:
+
+| Servicio | URL |
+|---|---|
+| Aplicación (frontend) | http://localhost:5173 |
+| API (backend) | http://localhost:8000 |
+| Documentación interactiva de la API (Swagger) | http://localhost:8000/docs |
+
+La base de datos se crea y se carga con el dataset de ejemplo automáticamente al arrancar. Para detener todo, `Ctrl + C` o `docker compose down`.
+
+> Abre la aplicación en `localhost` y no en `127.0.0.1`: el backend solo acepta peticiones (CORS) desde `http://localhost:5173`.
+
+### Opción 2: sin Docker
+
+Requisitos: Python 3.12 y Node.js 24.
+
+**Backend** (en una terminal):
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate         # en macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+**Frontend** (en otra terminal):
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### Tests
+
+```bash
+cd backend
+pytest -v
+```
+
+Los tests cubren la mochila: que respete el presupuesto, que detecte cuando no hay solución, el desempate por precio, el efecto de la cantidad y un caso donde un algoritmo voraz fallaría.
+
+### Reiniciar la base de datos
+
+La base SQLite queda en `backend/data/app.db`. Si se borra, se regenera desde el dataset al volver a arrancar el backend.
+
 ## APIs y variables de entorno
+
+### Variables de entorno
+
+No se necesita ninguna API key. Todas las variables tienen un valor por defecto, así que `.env` puede quedar igual que `.env.example`.
+
+| Variable | Dónde se usa | Valor por defecto | Descripción |
+|---|---|---|---|
+| `DATABASE_URL` | Backend | `sqlite:///./data/app.db` | Conexión a la base de datos (SQLAlchemy) |
+| `VITE_API_URL` | Frontend | `http://localhost:8000` | URL del backend. En Docker la define `docker-compose.yml` |
+
+### APIs públicas
+
+- **Open Food Facts:** se usó para construir el dataset. De cada producto se obtuvo el código de barras, el nombre, la cantidad, el Green-Score, el Nutri-Score, el NOVA y el CO₂ por kg (datos de Agribalyse). La búsqueda se hizo con `search.openfoodfacts.org`, porque los endpoints de búsqueda indicados en el enunciado (`/api/v2/search`) hoy requieren una cuenta; la consulta por código de barras (`/api/v2/product/{barcode}`) sigue siendo pública.
+- **La aplicación no consulta APIs externas en tiempo de ejecución.** Es una decisión de diseño: con un dataset fijo, la optimización es reproducible, los tests son deterministas y la aplicación no depende de la disponibilidad ni de los límites de peticiones de servicios externos (Open Food Facts responde `429 Too Many Requests` con consultas seguidas).
+- **Precios (Tesco API):** no existe una API pública de precios de supermercados chilenos, así que los precios y las tiendas del dataset son simulados, en rangos realistas en pesos chilenos.
+- **Carbon Interface:** no se usó, porque sus estimaciones son para electricidad, vuelos y envíos, no para alimentos. El CO₂ de Open Food Facts es específico de cada producto.
+
+### Endpoints del backend
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/categories` | Categorías disponibles y cantidad de productos de cada una |
+| `GET` | `/products?q=&category=` | Búsqueda por nombre, marca o código de barras, con el scoring de cada producto |
+| `GET` | `/products/{barcode}` | Análisis de un producto: scoring, indicadores, valores estimados y precio en cada tienda. `404` si no existe |
+| `POST` | `/lists/optimize` | Lista optimizada (mochila), alternativas por tienda, ahorro y CO₂ evitado. `422` si la entrada no es válida |
+
+Ejemplo de `POST /lists/optimize`:
+```json
+{
+  "budget": 15000,
+  "items": [
+    {"category": "leche", "quantity": 2},
+    {"category": "arroz", "quantity": 1}
+  ]
+}
+```
+
+## Dataset de ejemplo
+
+Está en `backend/seed/` y se carga automáticamente al arrancar el backend:
+
+- `products.csv`: 122 productos chilenos reales de 23 categorías (leche, arroz, aceite, fideos, yogur, queso, pan de molde, etc.), con su código de barras real, Green-Score y Nutri-Score (1 = A … 5 = E), NOVA (1 a 4) y CO₂ por kg. La columna `estimated` indica qué valores fueron estimados (ver "Uso de IA").
+- `stores.csv`: 4 tiendas ficticias en Santiago.
+- `prices.csv`: 420 precios simulados. Cada producto está en 3 o 4 tiendas.
+
+## Estructura del proyecto
+
+```
+backend/
+├── app/
+│   ├── main.py              # API: endpoints y carga inicial
+│   ├── models.py            # tablas Product, Store y Price
+│   ├── schemas.py           # validación de la entrada de la API
+│   ├── seed.py              # carga del dataset
+│   ├── shopping_list.py     # arma las opciones por tienda, calcula ahorro e impacto
+│   └── algorithms/
+│       ├── scoring.py       # scoring de sostenibilidad
+│       └── knapsack.py      # mochila de elección múltiple (función pura)
+├── seed/                    # dataset de ejemplo (CSV)
+└── tests/
+frontend/
+└── src/
+    ├── api.js               # cliente de la API
+    └── components/          # lista optimizada, análisis de productos y componentes reutilizables
+```
 
 ## Algoritmos
 
@@ -49,35 +176,38 @@ scoring = avg(score_economico, score_ambiental, score_social)
 
 ### Mochila Multi-objetivo
 
-### Mochila Multi-objetivo
-
 El algoritmo genera la lista de compras con mejor score promedio que se puede comprar dentro del presupuesto del usuario. Se basa en las siguientes asunciones:
 
-1. El usuario elige las categorías que quiere comprar (por ejemplo, leche, arroz y aceite) y un presupuesto. El algoritmo decide qué producto comprar de cada categoría.
-2. Cada categoría aparece una sola vez en la lista y se elige un solo producto por categoría, aunque se puedan comprar varias unidades de él.
+1. El usuario elige las categorías que quiere comprar (por ejemplo, leche, arroz y aceite), la cantidad de cada una y un presupuesto. El algoritmo decide qué producto comprar de cada categoría.
+2. Cada categoría aparece una sola vez en la lista y se elige un solo producto por categoría, aunque se puedan comprar varias unidades de él. Por ejemplo, se pueden comprar 2 mayonesas Kraft, pero no 1 Kraft y 1 Hellmann's, porque ambas son de la categoría mayonesa.
 3. Todos los productos se compran en una misma tienda, para que el usuario haga una sola compra. El algoritmo se ejecuta en cada tienda y se elige la tienda cuya lista tiene el mejor score promedio. Se descartan las tiendas que no venden alguna de las categorías pedidas.
 4. Si el presupuesto no alcanza ni siquiera para la lista más barata posible, no se genera una lista optimizada: se sugiere la lista más barata que contiene todas las categorías, junto con el presupuesto mínimo necesario.
 5. El objetivo es maximizar el score promedio de la lista sin superar el presupuesto. El presupuesto representa lo que el usuario está dispuesto a gastar, así que el costo se controla como restricción y, dentro de ella, se busca la opción más sostenible. No es obligatorio gastar todo el presupuesto, y si dos listas tienen el mismo score, se elige la más barata.
 
-**Por qué es una mochila de elección múltiple:** cada categoría es un grupo de opciones (los productos de esa categoría en la tienda) y se elige exactamente una opción por grupo. El "peso" de cada opción es su precio, el "valor" es su *scoring* y la capacidad de la mochila es el presupuesto. Es multi-objetivo porque el *scoring* combina los ejes económico, ambiental y social, y el presupuesto actúa como restricción.
+**Por qué es una mochila de elección múltiple:** cada categoría es un grupo de opciones (los productos de esa categoría en la tienda) y se elige exactamente una opción por grupo. El "peso" de cada opción es su precio multiplicado por la cantidad pedida, el "valor" es su *scoring* multiplicado por la cantidad y la capacidad de la mochila es el presupuesto. Es multi-objetivo porque el *scoring* combina los ejes económico, ambiental y social, y el presupuesto actúa como restricción.
 
-**Cómo se resuelve:** con programación dinámica. `dp[c]` guarda el mejor score total que se puede lograr gastando como máximo `c` pesos con las categorías procesadas hasta ese momento. Se procesa una categoría a la vez y, para cada presupuesto posible `c` y cada opción de la categoría:
+**Cómo se resuelve:** con programación dinámica. `dp[c]` guarda el mejor score total que se puede lograr gastando exactamente `c` pesos con las categorías procesadas hasta ese momento. Se procesa una categoría a la vez y, para cada presupuesto posible `c` y cada opción de la categoría:
 ```
-nuevo_dp[c] = max(dp[c - precio_opción] + score_opción)
+nuevo_dp[c] = max(dp[c - precio_opción × cantidad] + score_opción × cantidad)
 ```
-Al final se reconstruye qué opción se eligió en cada categoría. Como cada lista tiene exactamente un producto por categoría, maximizar la suma de los scores equivale a maximizar el promedio. Los precios están en múltiplos de $10, así que el presupuesto se recorre en pasos de $10.
+Al final se elige, entre todos los costos que no superan el presupuesto, el de mayor score. Como los costos se recorren de menor a mayor, en caso de empate queda la lista más barata. Luego se reconstruye qué opción se eligió en cada categoría, recorriendo las categorías hacia atrás.
+
+El score promedio de la lista se pondera por unidades: una categoría de la que se compran 6 unidades pesa más que una de la que se compra 1. Como el total de unidades es fijo, maximizar la suma de los scores equivale a maximizar el promedio. Los precios están en múltiplos de $10, así que el presupuesto se recorre en pasos de $10.
 
 Complejidad: `O(categorías × opciones por categoría × presupuesto / 10)` por tienda. A diferencia de un algoritmo voraz (elegir siempre el mejor producto de cada categoría), la programación dinámica garantiza la solución óptima sin pasarse del presupuesto.
 
 **Ahorro e impacto:** una vez elegida la lista, se compara con una compra promedio, sin afectar la optimización:
 ```
-ahorro         = Σ precio promedio de cada categoría − Σ precio de la lista elegida
-co2_evitado_kg = Σ CO₂ promedio de cada categoría − Σ CO₂ de la lista elegida
+ahorro         = Σ (precio promedio de la categoría − precio elegido) × cantidad
+co2_evitado_kg = Σ (CO₂ promedio de la categoría − CO₂ elegido) × cantidad
 ```
-donde el CO₂ de un producto es `co2_per_kg × cantidad / 1000`.
-
+donde el CO₂ de un producto es `co2_per_kg × cantidad / 1000`. Si el resultado es negativo, la interfaz lo muestra como sobrecosto o CO₂ adicional.
 
 ## Uso de IA
 
 Utilicé Claude para ayudarme a inicializar el proyecto, ordenar prioridades y estimar tiempos.
 Además, Claude generó los datasets en base a productos reales y estimó los puntajes de *green_score*, *nutriscore*, *nova* y *co2_per_kg* para los productos que no contaban con esta información. Para ello, se basó en la mediana de los valores reales de otros productos de la misma categoría y marca, o de la misma categoría si no había datos de esa marca. Solo en el caso del NOVA del arroz usó otros productos chilenos de Open Food Facts que no están en el dataset. Los valores estimados quedan identificados en la columna `estimated` de `products.csv`, y la sal no tiene Nutri-Score porque según sus reglas no aplica. Los precios y las tiendas del dataset son simulados.
+
+En el backend, el modelo de datos, la carga del dataset y el scoring los escribí yo con guía de Claude, que además corrigió la versión final de la carga del dataset. El código de la mochila, el servicio de listas, los endpoints y los tests lo escribió Claude a partir del diseño y los supuestos que definí, y yo lo revisé, lo probé y lo documenté.
+
+El frontend lo desarrolló Claude a partir de mis indicaciones sobre las funcionalidades y el comportamiento de la interfaz (por ejemplo, poder elegir otra tienda en la comparación para ver su lista). Incluye la pantalla de lista optimizada, el análisis de productos, el cliente de la API y su configuración en Docker. Yo lo revisé y lo probé.
