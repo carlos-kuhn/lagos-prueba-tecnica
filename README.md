@@ -64,7 +64,7 @@ cd backend
 pytest -v
 ```
 
-Los tests cubren la mochila: que respete el presupuesto, que detecte cuando no hay solución, el desempate por precio, el efecto de la cantidad y un caso donde un algoritmo voraz fallaría.
+Los tests cubren el scoring (cada fórmula, el precio por kg o litro, el precio más bajo entre tiendas y los datos faltantes, como la sal sin Nutri-Score) y la mochila (que respete el presupuesto, que detecte cuando no hay solución, el desempate por precio, el efecto de la cantidad y un caso donde un algoritmo voraz fallaría).
 
 ### Reiniciar la base de datos
 

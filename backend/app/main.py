@@ -1,3 +1,5 @@
+import os
+
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -24,9 +26,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="LiquiVerde API", lifespan=lifespan)
 
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[origin.strip() for origin in CORS_ORIGINS],
     allow_methods=["*"],
     allow_headers=["*"],
 )
