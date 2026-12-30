@@ -157,6 +157,16 @@ summary:focus-visible,
   outline-offset: 2px;
 }
 
+button.secondary {
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+
 button.link {
   background: none;
   color: var(--primary);
@@ -1268,6 +1278,50 @@ table.nutrition td {
   gap: 0.5rem;
 }
 
+/* ---------- Lista editable y recálculo automático ---------- */
+.result {
+  position: relative;
+}
+
+.result.is-updating > :not(.updating-badge) {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.updating-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.over-budget {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.over-budget button {
+  justify-self: start;
+}
+
+.result-items.editable li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 0.25rem;
+}
+
+.result-items.editable .result-item {
+  flex: 1;
+  min-width: 0;
+}
+
 /* ---------- Móvil ---------- */
 @media (max-width: 640px) {
   .app {
@@ -1351,5 +1405,18 @@ table.nutrition td {
 
   .result-icon {
     display: none;
+  }
+
+  .result-items.editable li {
+    flex-wrap: wrap;
+    padding-bottom: 0.5rem;
+  }
+
+  .result-items.editable .result-item {
+    flex-basis: 100%;
+  }
+
+  .result-items.editable .stepper {
+    margin-left: auto;
   }
 }

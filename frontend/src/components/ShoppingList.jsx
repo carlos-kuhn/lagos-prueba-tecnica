@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import { categoryIcon, categoryLabel, clp } from '../format'
 import ListResult from './ListResult'
@@ -6,8 +6,10 @@ import Message from './Message'
 
 const QUICK_BUDGETS = [10000, 20000, 30000, 50000]
 const MAX_QUANTITY = 50
+const UPDATE_DELAY_MS = 400 // espera antes de recalcular: varios clics seguidos generan una sola petición
 
-// Generador de listas: el usuario elige categorías, cantidades y presupuesto
+// Generador de listas: el usuario elige categorías, cantidades y presupuesto.
+// Después de generar la primera lista, cualquier cambio la recalcula automáticamente.
 export default function ShoppingList({ onShowHelp }) {
   const [categories, setCategories] = useState([])
   const [items, setItems] = useState([
@@ -18,6 +20,8 @@ export default function ShoppingList({ onShowHelp }) {
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [liveUpdate, setLiveUpdate] = useState(false) // se activa al generar la primera lista
+  const lastRequest = useRef(0)
 
   useEffect(() => {
     api.categories().then(setCategories).catch((e) => setError(e.message))
@@ -26,9 +30,35 @@ export default function ShoppingList({ onShowHelp }) {
   const selected = new Set(items.map((item) => item.category))
   const units = items.reduce((sum, item) => sum + item.quantity, 0)
 
+  async function optimize(currentItems, currentBudget) {
+    // Si llegan respuestas en desorden, solo vale la de la última petición
+    const requestId = ++lastRequest.current
+    setError(null)
+    setLoading(true)
+    try {
+      const response = await api.optimizeList({ budget: Number(currentBudget), items: currentItems })
+      if (requestId === lastRequest.current) setResult(response)
+    } catch (e) {
+      if (requestId === lastRequest.current) setError(e.message)
+    } finally {
+      if (requestId === lastRequest.current) setLoading(false)
+    }
+  }
+
+  // Recalcula la lista cuando cambian los productos o el presupuesto (solo si ya hay una lista)
+  useEffect(() => {
+    if (!liveUpdate || items.length === 0 || !Number(budget)) return
+    const timer = setTimeout(() => optimize(items, budget), UPDATE_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [items, budget, liveUpdate])
+
+  function updateItems(newItems) {
+    setItems(newItems)
+    if (newItems.length === 0) setResult(null) // sin productos no hay lista que mostrar
+  }
+
   function toggleCategory(category) {
-    setResult(null)
-    setItems(
+    updateItems(
       selected.has(category)
         ? items.filter((item) => item.category !== category)
         : [...items, { category, quantity: 1 }],
@@ -36,8 +66,7 @@ export default function ShoppingList({ onShowHelp }) {
   }
 
   function changeQuantity(category, delta) {
-    setResult(null)
-    setItems(
+    updateItems(
       items.map((item) =>
         item.category === category
           ? { ...item, quantity: Math.min(MAX_QUANTITY, Math.max(1, item.quantity + delta)) }
@@ -46,18 +75,14 @@ export default function ShoppingList({ onShowHelp }) {
     )
   }
 
-  async function handleSubmit(event) {
+  function removeCategory(category) {
+    updateItems(items.filter((item) => item.category !== category))
+  }
+
+  function handleSubmit(event) {
     event.preventDefault()
-    setError(null)
-    setResult(null)
-    setLoading(true)
-    try {
-      setResult(await api.optimizeList({ budget: Number(budget), items }))
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setLoading(false)
-    }
+    setLiveUpdate(true)
+    optimize(items, budget)
   }
 
   return (
@@ -110,7 +135,7 @@ export default function ShoppingList({ onShowHelp }) {
                 <button
                   type="button"
                   className="icon-button"
-                  onClick={() => toggleCategory(item.category)}
+                  onClick={() => removeCategory(item.category)}
                   aria-label={`Quitar ${categoryLabel(item.category)}`}
                   title="Quitar"
                 >
@@ -130,10 +155,7 @@ export default function ShoppingList({ onShowHelp }) {
               min="10"
               step="10"
               value={budget}
-              onChange={(e) => {
-                setResult(null)
-                setBudget(e.target.value)
-              }}
+              onChange={(e) => setBudget(e.target.value)}
               aria-label="Presupuesto en pesos"
             />
           </label>
@@ -143,10 +165,7 @@ export default function ShoppingList({ onShowHelp }) {
                 key={amount}
                 type="button"
                 className={Number(budget) === amount ? 'chip selected' : 'chip'}
-                onClick={() => {
-                  setResult(null)
-                  setBudget(amount)
-                }}
+                onClick={() => setBudget(amount)}
               >
                 {clp(amount)}
               </button>
@@ -155,17 +174,28 @@ export default function ShoppingList({ onShowHelp }) {
         </div>
 
         <button type="submit" className="primary-action" disabled={loading || items.length === 0 || !budget}>
-          {loading
+          {loading && !result
             ? 'Buscando la mejor combinación…'
             : `Generar lista optimizada · ${items.length} ${items.length === 1 ? 'categoría' : 'categorías'}, ${units} ${units === 1 ? 'unidad' : 'unidades'}`}
         </button>
-        {loading && (
+        {loading && !result && (
           <p className="hint center">Si es la primera visita, el servidor puede tardar unos segundos en despertar.</p>
         )}
       </form>
 
       {error && <Message type="error" text={error} />}
-      {result && <ListResult result={result} onShowHelp={onShowHelp} />}
+      {result && (
+        <ListResult
+          result={result}
+          items={items}
+          budget={Number(budget)}
+          updating={loading}
+          onShowHelp={onShowHelp}
+          onChangeQuantity={changeQuantity}
+          onRemove={removeCategory}
+          onSetBudget={setBudget}
+        />
+      )}
     </section>
   )
 }
