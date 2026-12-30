@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import { capitalize, clp, letter } from '../format'
+import { categoryIcon, categoryLabel, clp, letter, scoreLabel } from '../format'
 import Message from './Message'
 import ScoreBadge from './ScoreBadge'
 import ScoreBars from './ScoreBars'
-
-const FIELD_NAMES = { green_score: 'Green-Score', nutriscore: 'Nutri-Score', nova: 'NOVA', co2_per_kg: 'CO₂' }
+import ScoreHelp from './ScoreHelp'
 
 // Análisis completo de un producto: scoring, indicadores de sostenibilidad y precios por tienda
 export default function ProductDetail({ barcode, onBack }) {
@@ -18,58 +17,87 @@ export default function ProductDetail({ barcode, onBack }) {
   }, [barcode])
 
   if (error) return <Message type="error" text={error} onBack={onBack} />
-  if (!product) return <p className="muted">Cargando análisis…</p>
+  if (!product) return <p className="muted center">Cargando análisis…</p>
 
-  const estimated = product.estimated.map((field) => FIELD_NAMES[field]).join(', ')
+  const isEstimated = (field) => product.estimated.includes(field)
+  const cheapest = product.prices[0]?.price
+
   return (
     <article className="card">
-      <button className="link" onClick={onBack}>← Volver</button>
+      <button className="link" onClick={onBack}>
+        ← Volver a los resultados
+      </button>
 
       <header className="product-header">
         <div>
-          <p className="muted">
-            {capitalize(product.category)} · {product.quantity} {product.unit} · código {product.barcode}
+          <p className="eyebrow">
+            <span aria-hidden="true">{categoryIcon(product.category)}</span> {categoryLabel(product.category)}
           </p>
           <h2>{product.name}</h2>
-          <p className="brand">{product.brand}</p>
+          <p className="brand">
+            {product.brand} · {product.quantity} {product.unit}
+          </p>
+          <p className="muted small">Código de barras {product.barcode}</p>
         </div>
         <div className="total-score">
           <ScoreBadge value={product.scores.total} size="large" />
-          <span className="muted">Scoring total</span>
+          <span className="muted">{scoreLabel(product.scores.total)}</span>
         </div>
       </header>
 
       <ScoreBars scores={product.scores} />
 
       <div className="indicators">
-        <Indicator label="Green-Score" value={letter(product.green_score)} hint="Impacto ambiental" />
-        <Indicator label="Nutri-Score" value={letter(product.nutriscore)} hint="Calidad nutricional" />
-        <Indicator label="NOVA" value={product.nova ?? '—'} hint="1 = sin procesar · 4 = ultraprocesado" />
-        <Indicator label="CO₂" value={`${product.co2_per_kg} kg`} hint="por kg de producto" />
+        <Indicator label="Green-Score" hint="Impacto ambiental" estimated={isEstimated('green_score')}>
+          <Grade value={product.green_score} />
+        </Indicator>
+        <Indicator label="Nutri-Score" hint="Calidad nutricional" estimated={isEstimated('nutriscore')}>
+          <Grade value={product.nutriscore} />
+        </Indicator>
+        <Indicator label="NOVA" hint="1 sin procesar · 4 ultraprocesado" estimated={isEstimated('nova')}>
+          <span className={`grade nova-${product.nova}`}>{product.nova ?? '—'}</span>
+        </Indicator>
+        <Indicator label="CO₂" hint="kg por kg de producto" estimated={isEstimated('co2_per_kg')}>
+          <span className="co2">{product.co2_per_kg}</span>
+        </Indicator>
       </div>
-      {estimated && <p className="note">* Valores estimados a partir de su categoría o marca: {estimated}.</p>}
+      {product.estimated.length > 0 && (
+        <p className="note">* Valor estimado con la mediana de productos de su misma categoría o marca.</p>
+      )}
 
-      <h3>Precios por tienda</h3>
-      <table>
-        <tbody>
-          {product.prices.map((p, i) => (
-            <tr key={p.store} className={i === 0 ? 'best-row' : ''}>
-              <td>{p.store}</td>
-              <td className="number">{clp(p.price)}</td>
-              <td className="muted">{i === 0 ? 'Más barato' : `+${clp(p.price - product.prices[0].price)}`}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <h3>Dónde comprarlo</h3>
+      <ul className="price-list">
+        {product.prices.map((p) => (
+          <li key={p.store} className={p.price === cheapest ? 'cheapest' : ''}>
+            <span>{p.store}</span>
+            <strong>{clp(p.price)}</strong>
+            <span className="muted">{p.price === cheapest ? 'Más barato' : `+${clp(p.price - cheapest)}`}</span>
+          </li>
+        ))}
+      </ul>
+
+      <ScoreHelp />
     </article>
   )
 }
 
-function Indicator({ label, value, hint }) {
+function Grade({ value }) {
+  const text = letter(value)
+  return <span className={value == null ? 'grade na' : `grade grade-${text.toLowerCase()}`}>{text}</span>
+}
+
+function Indicator({ label, hint, estimated, children }) {
   return (
     <div className="indicator">
-      <span className="muted">{label}</span>
-      <strong>{value}</strong>
+      <span className="indicator-label">
+        {label}
+        {estimated && (
+          <abbr className="estimated" title="Valor estimado">
+            *
+          </abbr>
+        )}
+      </span>
+      {children}
       <small className="muted">{hint}</small>
     </div>
   )

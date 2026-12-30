@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import { capitalize } from '../format'
+import { categoryIcon, categoryLabel, clp } from '../format'
 import ListResult from './ListResult'
 import Message from './Message'
+
+const QUICK_BUDGETS = [10000, 20000, 30000, 50000]
+const MAX_QUANTITY = 50
 
 // Generador de listas: el usuario elige categorías, cantidades y presupuesto
 export default function ShoppingList() {
   const [categories, setCategories] = useState([])
-  const [items, setItems] = useState([{ category: 'leche', quantity: 2 }])
+  const [items, setItems] = useState([
+    { category: 'leche', quantity: 2 },
+    { category: 'pan de molde', quantity: 1 },
+  ])
   const [budget, setBudget] = useState(15000)
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
@@ -17,15 +23,27 @@ export default function ShoppingList() {
     api.categories().then(setCategories).catch((e) => setError(e.message))
   }, [])
 
-  const used = new Set(items.map((item) => item.category))
-  const available = categories.filter((c) => !used.has(c.category))
+  const selected = new Set(items.map((item) => item.category))
+  const units = items.reduce((sum, item) => sum + item.quantity, 0)
 
-  function updateItem(index, changes) {
-    setItems(items.map((item, i) => (i === index ? { ...item, ...changes } : item)))
+  function toggleCategory(category) {
+    setResult(null)
+    setItems(
+      selected.has(category)
+        ? items.filter((item) => item.category !== category)
+        : [...items, { category, quantity: 1 }],
+    )
   }
 
-  function addItem() {
-    if (available.length > 0) setItems([...items, { category: available[0].category, quantity: 1 }])
+  function changeQuantity(category, delta) {
+    setResult(null)
+    setItems(
+      items.map((item) =>
+        item.category === category
+          ? { ...item, quantity: Math.min(MAX_QUANTITY, Math.max(1, item.quantity + delta)) }
+          : item,
+      ),
+    )
   }
 
   async function handleSubmit(event) {
@@ -43,63 +61,123 @@ export default function ShoppingList() {
   }
 
   return (
-    <section>
-      <form className="card list-form" onSubmit={handleSubmit}>
-        <h2>¿Qué necesitas comprar?</h2>
-        <p className="muted">
-          Elige categorías y cantidades. LiquiVerde busca la combinación más sostenible que cabe en tu presupuesto.
-        </p>
-
-        {items.map((item, index) => (
-          <div key={index} className="list-row">
-            <select
-              value={item.category}
-              onChange={(e) => updateItem(index, { category: e.target.value })}
-              aria-label="Categoría"
+    <section className="planner">
+      <form className="card" onSubmit={handleSubmit}>
+        <Step number="1" title="¿Qué necesitas comprar?" hint="Toca una categoría para agregarla o quitarla." />
+        <div className="chips">
+          {categories.map(({ category }) => (
+            <button
+              key={category}
+              type="button"
+              className={selected.has(category) ? 'chip selected' : 'chip'}
+              onClick={() => toggleCategory(category)}
+              aria-pressed={selected.has(category)}
             >
-              {categories
-                .filter((c) => c.category === item.category || !used.has(c.category))
-                .map((c) => (
-                  <option key={c.category} value={c.category}>
-                    {capitalize(c.category)}
-                  </option>
-                ))}
-            </select>
+              <span aria-hidden="true">{categoryIcon(category)}</span> {categoryLabel(category)}
+            </button>
+          ))}
+        </div>
+
+        <Step number="2" title="¿Cuántas unidades?" hint="Elegimos el mejor producto de cada categoría por ti." />
+        {items.length === 0 ? (
+          <p className="empty">Aún no agregas categorías. Elige al menos una arriba.</p>
+        ) : (
+          <ul className="selected-list">
+            {items.map((item) => (
+              <li key={item.category}>
+                <span className="selected-name">
+                  <span aria-hidden="true">{categoryIcon(item.category)}</span> {categoryLabel(item.category)}
+                </span>
+                <div className="stepper" role="group" aria-label={`Cantidad de ${categoryLabel(item.category)}`}>
+                  <button
+                    type="button"
+                    onClick={() => changeQuantity(item.category, -1)}
+                    disabled={item.quantity <= 1}
+                    aria-label="Quitar una unidad"
+                  >
+                    −
+                  </button>
+                  <span aria-live="polite">{item.quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => changeQuantity(item.category, 1)}
+                    disabled={item.quantity >= MAX_QUANTITY}
+                    aria-label="Agregar una unidad"
+                  >
+                    +
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="icon-button"
+                  onClick={() => toggleCategory(item.category)}
+                  aria-label={`Quitar ${categoryLabel(item.category)}`}
+                  title="Quitar"
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <Step number="3" title="¿Cuánto quieres gastar?" />
+        <div className="budget-row">
+          <label className="budget-input">
+            <span>$</span>
             <input
               type="number"
-              min="1"
-              max="50"
-              value={item.quantity}
-              onChange={(e) => updateItem(index, { quantity: Number(e.target.value) })}
-              aria-label="Cantidad"
+              min="10"
+              step="10"
+              value={budget}
+              onChange={(e) => {
+                setResult(null)
+                setBudget(e.target.value)
+              }}
+              aria-label="Presupuesto en pesos"
             />
-            <button
-              type="button"
-              className="link danger"
-              onClick={() => setItems(items.filter((_, i) => i !== index))}
-              disabled={items.length === 1}
-            >
-              Quitar
-            </button>
+          </label>
+          <div className="quick-budgets">
+            {QUICK_BUDGETS.map((amount) => (
+              <button
+                key={amount}
+                type="button"
+                className={Number(budget) === amount ? 'chip selected' : 'chip'}
+                onClick={() => {
+                  setResult(null)
+                  setBudget(amount)
+                }}
+              >
+                {clp(amount)}
+              </button>
+            ))}
           </div>
-        ))}
+        </div>
 
-        <button type="button" className="secondary" onClick={addItem} disabled={available.length === 0}>
-          + Agregar categoría
+        <button type="submit" className="primary-action" disabled={loading || items.length === 0 || !budget}>
+          {loading
+            ? 'Buscando la mejor combinación…'
+            : `Generar lista optimizada · ${items.length} ${items.length === 1 ? 'categoría' : 'categorías'}, ${units} ${units === 1 ? 'unidad' : 'unidades'}`}
         </button>
-
-        <label className="budget">
-          Presupuesto (CLP)
-          <input type="number" min="10" step="10" value={budget} onChange={(e) => setBudget(e.target.value)} />
-        </label>
-
-        <button type="submit" disabled={loading || items.length === 0}>
-          {loading ? 'Optimizando…' : 'Generar lista optimizada'}
-        </button>
+        {loading && (
+          <p className="hint center">Si es la primera visita, el servidor puede tardar unos segundos en despertar.</p>
+        )}
       </form>
 
       {error && <Message type="error" text={error} />}
       {result && <ListResult result={result} />}
     </section>
+  )
+}
+
+function Step({ number, title, hint }) {
+  return (
+    <div className="step">
+      <span className="step-number">{number}</span>
+      <div>
+        <h2>{title}</h2>
+        {hint && <p className="hint">{hint}</p>}
+      </div>
+    </div>
   )
 }

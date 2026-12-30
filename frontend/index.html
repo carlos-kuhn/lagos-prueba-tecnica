@@ -1,10 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="LiquiVerde: arma la lista de compras más sostenible dentro de tu presupuesto." />
     <title>LiquiVerde</title>
+    <script>
+      // Aplica el tema antes de que cargue React, para evitar un parpadeo de color.
+      // Prioridad: la elección guardada del usuario y, si no hay, la preferencia del sistema.
+      try {
+        const saved = localStorage.getItem('liquiverde-theme')
+        const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = saved || (dark ? 'dark' : 'light')
+      } catch {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
