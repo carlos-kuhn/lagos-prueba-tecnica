@@ -59,6 +59,14 @@ def load_prices(db, products_by_barcode):
             db.add(price)
             count += 1
     return count
+
+def seed_database(db):
+    if db.query(Store).count() > 0:
+        return
+    load_stores(db)
+    products = load_products(db)
+    load_prices(db, products)
+    db.commit()
     
 if __name__ == "__main__":
     from app.db import Base, SessionLocal, engine

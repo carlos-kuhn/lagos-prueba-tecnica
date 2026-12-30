@@ -1,12 +1,20 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from contextlib import asynccontextmanager
+
 from app import models
-from app.db import Base, engine
+from app.db import Base, SessionLocal, engine
+from app.seed import seed_database
 
-Base.metadata.create_all(bind=engine)
-
-app = FastAPI(title="Retail Sostenible API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        seed_database(db)
+    yield
+    
+app = FastAPI(title="LiquiVerde API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
